@@ -1,0 +1,54 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// support both query and path-style URLs
+const url = new URL(Astro.request.url);
+// path may be /songs/2 - grab last segment if numeric
+let artistId = url.searchParams.get("artistId");
+if (!artistId) {
+  const parts = url.pathname.split("/").filter(Boolean);
+  // last part after /songs/
+  if (parts.length > 1) {
+    artistId = parts[parts.length - 1];
+  }
+}
+console.log("songs page loaded, artistId from url:", artistId);
+
+let artist: { name?: string } = { name: "" };
+let songs: any[] = [];
+
+if (artistId) {
+  // direct fetch by id rather than indexing into the list
+  try {
+    const ares = await fetch(
+      `http://localhost:3000/artists/${encodeURIComponent(artistId)}`,
+    );
+    if (ares.ok) {
+      artist = await ares.json();
+    }
+  } catch (e) {
+    console.error("error fetching artist in songs page", e);
+  }
+
+  try {
+    const sres = await fetch(
+      `http://localhost:3000/songs?artistId=${encodeURIComponent(artistId)}`,
+    );
+    if (sres.ok) {
+      songs = await sres.json();
+    }
+  } catch (e) {
+    console.error("error fetching songs in songs page", e);
+  }
+}
+---
+
+<Layout>
+  <h1 class="text-3xl my-4">
+    {artist.name ? `Canciones de ${artist.name}` : "Artista no encontrado"}
+  </h1>
+
+  <ul>
+    {songs.map((song) => <li>{song.name}</li>)}
+  </ul>
+</Layout>

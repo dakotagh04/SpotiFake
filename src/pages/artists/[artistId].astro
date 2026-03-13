@@ -1,0 +1,55 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Song from "../../components/Song.astro";
+import ButtonBack from "../../components/ButtonBack.astro";
+
+// grab parameter (should be artistId)
+const { artistId } = Astro.params;
+
+let artist = { name: "" };
+let songs: any[] = [];
+
+if (artistId) {
+  // fetch artist details
+  try {
+    const ares = await fetch(
+      `http://localhost:3000/artists/${encodeURIComponent(artistId)}`,
+    );
+    if (ares.ok) {
+      artist = await ares.json();
+    }
+  } catch (err) {
+    console.error("error fetching artist details", err);
+  }
+
+  // fetch songs with try/catch
+  try {
+    const sres = await fetch(
+      `http://localhost:3000/artists/${encodeURIComponent(artistId)}/songs`,
+    );
+    if (sres.ok) {
+      songs = await sres.json();
+    }
+  } catch (err) {
+    console.error("error fetching artist songs", err);
+  }
+}
+---
+
+<Layout artist={artist} songs={songs}>
+  <h1 class="text-3xl my-4 text-center">
+    {artist.name || "Artista desconocido"}
+  </h1>
+  {
+    songs && songs.length > 0 ? (
+      <div class="flex flex-col gap-4 items-center">
+        {songs.map((song: any) => (
+          <Song song={song} />
+        ))}
+        <ButtonBack />
+      </div>
+    ) : (
+      <p class="text-center">No hay canciones para mostrar.</p>
+    )
+  }
+</Layout>

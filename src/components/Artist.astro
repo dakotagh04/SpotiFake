@@ -1,0 +1,11 @@
+---
+// id may be numeric or string, coming from the API
+const { id, name } = Astro.props as { id: string | number; name: string };
+---
+
+<a href={`/artists/${encodeURIComponent(id)}`} class="block">
+  <div class="border max-w-[180px] rounded-2xl p-4 bg-pink-300">
+    <h2 class="text-2xl mb-2">{name}</h2>
+    <p>Lorem ipsum dolor sit amet.</p>
+  </div>
+</a>
